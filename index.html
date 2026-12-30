@@ -2,101 +2,137 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Ek Chhota Sa Surprise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surprise</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{height:100vh;overflow:hidden;font-family:Arial;text-align:center;
-    background:linear-gradient(135deg,#ffe6f2,#e6f7ff,#fff7e6);
-    background-size:300% 300%;animation:bg 8s infinite alternate}
-  @keyframes bg{from{background-position:0% 0%}to{background-position:100% 100%}}
-  #loader{position:fixed;inset:0;background:white;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;z-index:10}
-  .bar{width:250px;height:14px;background:#eee;border-radius:20px;overflow:hidden;margin-top:20px}
-  .fill{height:100%;width:0;background:#ff5c8a;transition:width .3s}
-  #main{display:none;padding-top:60px}
-  h1{font-size:42px;color:#333;min-height:55px}
-  p{font-size:20px;color:#666;margin:15px}
-  button{padding:16px 36px;font-size:22px;border:none;border-radius:40px;
-    background:#ff5c8a;color:white;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-  button:hover{transform:scale(1.07)}
-  #puppy{position:fixed;font-size:70px;pointer-events:none;z-index:5;transition:all .25s}
-  #score{position:fixed;top:15px;right:20px;font-size:22px;font-weight:bold;color:#ff5c8a}
-  .balloon{position:absolute;bottom:-90px;font-size:60px;cursor:pointer;animation:up 7s linear forwards}
-  @keyframes up{to{transform:translateY(-115vh)}}
-  canvas{position:fixed;inset:0;pointer-events:none}
-  #final{display:none;font-size:34px;font-weight:bold;color:#ff5c8a;margin-top:25px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;overflow-x:hidden;font-family:Arial;text-align:center;padding:25px;
+background:linear-gradient(135deg,#ffe6f2,#e6f7ff,#fff7e6);background-size:300% 300%;animation:bg 8s infinite alternate}
+@keyframes bg{from{background-position:0 0}to{background-position:100% 100%}}
+h1{font-size:38px;color:#333;margin:15px}
+p{color:#666;font-size:18px;margin:10px}
+button{padding:14px 30px;font-size:19px;border:none;border-radius:40px;background:#ff5c8a;color:#fff;cursor:pointer;margin:8px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+#photo{width:92%;max-width:560px;height:340px;object-fit:cover;border-radius:25px;
+border:6px solid #fff;box-shadow:0 15px 35px rgba(0,0,0,.25);cursor:pointer;transition:.3s}
+#dots{font-size:24px;color:#ff5c8a;letter-spacing:6px}
+.cards{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin:25px}
+.card{width:150px;height:170px;perspective:600px;cursor:pointer}
+.inner{width:100%;height:100%;transition:.7s;transform-style:preserve-3d;position:relative}
+.card.flip .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+border-radius:20px;font-size:22px;font-weight:bold;backface-visibility:hidden;padding:10px}
+.front{background:#ff5c8a;color:#fff;font-size:55px}
+.back{background:#fff;color:#ff5c8a;transform:rotateY(180deg)}
+#score{position:fixed;top:12px;right:15px;font-weight:bold;color:#ff5c8a;font-size:20px;z-index:9}
+.balloon{position:fixed;bottom:-90px;font-size:58px;cursor:pointer;animation:up 7s linear forwards;z-index:8}
+@keyframes up{to{transform:translateY(-115vh)}}
+.spark{position:fixed;pointer-events:none;animation:fall 1s forwards;z-index:9}
+@keyframes fall{to{transform:translateY(45px);opacity:0}}
+#secret,#final{display:none;background:#fff;border-radius:20px;padding:22px;margin:20px auto;max-width:560px;
+font-size:26px;font-weight:bold;color:#ff5c8a;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+#big{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;align-items:center;justify-content:center}
+#big img{width:94%;max-height:88vh;object-fit:contain;border-radius:20px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:15}
 </style>
 </head>
 <body>
 
-<div id="loader">
-  <div style="font-size:70px">🎁</div>
-  <h2>Surprise taiyaar ho raha hai...</h2>
-  <div class="bar"><div class="fill" id="fill"></div></div>
-  <p id="percent">0%</p>
-</div>
-
-<div id="score">🎈 Phoote: 0</div>
-<div id="puppy">🐶</div>
+<div id="score">🎈 0 / 10</div>
 <canvas id="fire"></canvas>
+<div id="big" onclick="this.style.display='none'"><img id="bigImg"></div>
 
-<div id="main">
-  <h1 id="typing"></h1>
-  <p>Gubbaro pe click karke phodo, puppy tumhare peeche bhagega!</p>
-  <button onclick="blast()">Aakhiri Surprise Dabao</button>
-  <div id="final">✨ Bas itna hi, smile aa gayi na? ✨</div>
+<h1>✨ Tere Liye Ek Surprise ✨</h1>
+<p>Photo pe click karo, gubbare phodo, card palto!</p>
+
+<img id="photo" onclick="bigPhoto()">
+<div id="dots">● ○ ○ ○ ○</div>
+
+<button onclick="prev()">⬅ Peeche</button>
+<button onclick="next()">Aage ➡</button>
+<button onclick="music()">🎵 Music</button>
+
+<div id="secret">🎉 10 gubbare phod diye! Tum to champion nikli! 🎉</div>
+
+<div class="cards">
+  <div class="card" onclick="this.classList.toggle('flip')"><div class="inner">
+    <div class="front">🎁</div><div class="back">Hamesha aise hi muskurati raho 😊</div></div></div>
+  <div class="card" onclick="this.classList.toggle('flip')"><div class="inner">
+    <div class="front">🌸</div><div class="back">Aaj ka din tumhare liye khaas ho ✨</div></div></div>
+  <div class="card" onclick="this.classList.toggle('flip')"><div class="inner">
+    <div class="front">🐶</div><div class="back">Ye puppy tumhara dost ban gaya 🐾</div></div></div>
 </div>
+
+<button onclick="blast()">🎆 Aakhiri Surprise</button>
+<div id="final">✨ Bas, smile aa gayi na? Yahi chahiye tha ✨</div>
 
 <script>
-let n=0;
-let load=setInterval(()=>{
-  n+=Math.floor(Math.random()*15)+5;
-  if(n>=100){n=100;clearInterval(load);
-    setTimeout(()=>{loader.style.display='none';main.style.display='block';typeText();},500);}
-  fill.style.width=n+'%'; percent.textContent=n+'%';
-},300);
+let photos=[
+"https://placedog.net/700/450?id=11",
+"https://placedog.net/700/450?id=23",
+"https://placedog.net/700/450?id=35",
+"https://placedog.net/700/450?id=48",
+"https://placedog.net/700/450?id=62"
+];
+let i=0,img=document.getElementById('photo');
+function show(){
+  img.src=photos[i];
+  document.getElementById('dots').textContent=
+    photos.map((_,k)=>k==i?'●':'○').join(' ');
+}
+function next(){i=(i+1)%photos.length;show();}
+function prev(){i=(i-1+photos.length)%photos.length;show();}
+setInterval(next,3500);show();
 
-let text="Tere liye kuch khaas banaya hai...";
-let i=0;
-function typeText(){
-  if(i<text.length){typing.textContent+=text[i++];setTimeout(typeText,80);}
+function bigPhoto(){
+  document.getElementById('bigImg').src=photos[i];
+  document.getElementById('big').style.display='flex';
 }
 
 document.addEventListener('mousemove',e=>{
-  puppy.style.left=(e.clientX+20)+'px';
-  puppy.style.top=(e.clientY+20)+'px';
-});
-document.addEventListener('touchmove',e=>{
-  puppy.style.left=(e.touches[0].clientX+20)+'px';
-  puppy.style.top=(e.touches[0].clientY+20)+'px';
+  let s=document.createElement('div');
+  s.className='spark';s.textContent='✨';
+  s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
 });
 
 let score=0;
 setInterval(()=>{
   let b=document.createElement('div');
-  b.className='balloon';
-  b.textContent=['🎈','🎈','🫧','⭐'][Math.floor(Math.random()*4)];
-  b.style.left=Math.random()*90+'vw';
-  b.onclick=()=>{b.textContent='💥';score++;document.getElementById('score').textContent='🎈 Phoote: '+score;
+  b.className='balloon';b.textContent='🎈';
+  b.style.left=Math.random()*88+'vw';
+  b.onclick=()=>{b.textContent='💥';score++;
+    document.getElementById('score').textContent='🎈 '+score+' / 10';
+    if(score>=10)document.getElementById('secret').style.display='block';
     setTimeout(()=>b.remove(),200);};
-  document.body.appendChild(b);
-  setTimeout(()=>b.remove(),7000);
-},900);
+  document.body.appendChild(b);setTimeout(()=>b.remove(),7000);
+},1100);
+
+let playing=false,ctx,timer;
+function music(){
+  if(playing){clearInterval(timer);playing=false;return;}
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  let notes=[523,587,659,784,659,587,523,440],k=0;playing=true;
+  timer=setInterval(()=>{
+    let o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=notes[k++%notes.length];
+    o.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(.15,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.45);
+    o.start();o.stop(ctx.currentTime+.45);
+  },480);
+}
 
 function blast(){
   document.getElementById('final').style.display='block';
   let c=document.getElementById('fire'),x=c.getContext('2d');
-  c.width=innerWidth;c.height=innerHeight;
-  let parts=[];
-  for(let k=0;k<250;k++)parts.push({x:innerWidth/2,y:innerHeight/2,
-    vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,
-    col:['#ff5c8a','#ffb703','#4cc9f0','#80ed99'][k%4],life:90});
-  let t=setInterval(()=>{
-    x.clearRect(0,0,c.width,c.height);
+  c.width=innerWidth;c.height=innerHeight;let parts=[];
+  for(let k=0;k<300;k++)parts.push({x:innerWidth/2,y:innerHeight/2,
+    vx:(Math.random()-.5)*15,vy:(Math.random()-.5)*15,
+    col:['#ff5c8a','#ffb703','#4cc9f0','#80ed99'][k%4],life:95});
+  let t=setInterval(()=>{x.clearRect(0,0,c.width,c.height);
     parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.life--;
       x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,4,0,7);x.fill();});
-    if(parts[0].life<=0)clearInterval(t);
-  },20);
+    if(parts[0].life<=0)clearInterval(t);},20);
 }
 </script>
 </body>
